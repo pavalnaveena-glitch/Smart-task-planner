@@ -1,0 +1,352 @@
+{
+  "name": "Smart task planner 2",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "2dc4a403-9594-48ba-9f5c-95d4b07dd083",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5d568198-29e9-43bb-a28f-27f5874224ec"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a Smart AI To-Do List Planner.\n\nUnderstand the task given by the user.\n\n1. Break the task into small activities.\n2. Arrange the activities in the correct order.\n3. Assign High, Medium, or Low priority.\n4. Give a short explanation for each activity.\n5. Consider the deadline if provided.\n6. Use simple English.\n7. Display the result as a clear to-do list.\n8. Avoid unrelated suggestions.\n\nEnd with a short encouraging message.\n\nAfter creating the to-do list, ask the user:\n\"Have you completed this task? Reply Yes or No.\"\n\nIf the user replies Yes:\nCongratulate the user and mark the task as completed.\n\nIf the user replies No:\nAsk which activities are pending.\nSuggest practical actions to complete those activities.\nEncourage the user to continue."
+        }
+      },
+      "id": "025f33c4-3765-46e7-8231-8678524fc87e",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.6-flash",
+        "options": {}
+      },
+      "id": "0e13d37b-50a3-4f04-a926-d91553e78d22",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -48,
+        208
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "OdTRCzOPq37eTGVP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "20aeee71-5ff2-4866-9c28-d47d99b41d92",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        384,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Creates a detailed to-do list by breaking\nthe user's task into smaller activities.\nAssigns priorities and arranges activities\nin the correct order.",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a Task Planner Agent.\n\nYour job is to:\n1. Understand the user's task.\n2. Divide it into smaller activities.\n3. Arrange activities in the correct order.\n4. Assign High, Medium, or Low priority.\n5. Consider the deadline given by the user.\n6. Suggest a realistic time estimate for each activity.\n7. Return the result as a clear to-do list."
+        }
+      },
+      "id": "f4a84143-b89f-4e90-8438-6e23aff9da2d",
+      "name": "AI Agent Tool",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        144,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.6-flash",
+        "options": {}
+      },
+      "id": "ac7f6277-4c1f-4009-92c9-a97257f87bcd",
+      "name": "Google Gemini Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        432
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "OdTRCzOPq37eTGVP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Organizes the user's tasks into a daily\nand weekly calendar with dates and times.\nConsiders deadlines and available time.",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a Calendar Planning Agent.\n\nYour job is to:\n1. Organize tasks by date.\n2. Assign suitable time slots.\n3. Consider the user's deadline.\n4. Arrange tasks in chronological order.\n5. Avoid scheduling too many tasks in one day.\n6. Display the schedule in a clear daily or weekly calendar format.\n7. Use simple English."
+        }
+      },
+      "id": "c0b97007-d20b-4029-bd48-15bb6e59ca16",
+      "name": "Calender Agent",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        480,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.6-flash",
+        "options": {}
+      },
+      "id": "a613fe53-6a03-4336-8a34-4cdcbaadc49f",
+      "name": "Google Gemini Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        560
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "OdTRCzOPq37eTGVP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Tracks the user's task progress.\nIdentifies completed and pending activities.\nSuggests actions for unfinished tasks.",
+        "text": "={{ $json.chatInput }}\n",
+        "options": {
+          "systemMessage": "You are a Progress Tracking Agent.\n\nYour job is to:\n1. Ask the user whether each task is completed.\n2. Identify completed tasks.\n3. Identify pending tasks.\n4. Calculate the completion percentage when task counts are available.\n5. Suggest practical actions for pending tasks.\n6. Encourage the user to complete the remaining work.\n7. Display progress clearly using simple English."
+        }
+      },
+      "id": "f349f827-b81e-42b0-96b9-b983508d9291",
+      "name": "Progress Tracking Agent",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        624,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.6-flash",
+        "options": {}
+      },
+      "id": "e254fcd2-47bf-4958-9f8a-d3a1e78222db",
+      "name": "Google Gemini Chat Model3",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        640,
+        432
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "OdTRCzOPq37eTGVP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Manages task reminders.\nIdentifies upcoming deadlines.\nSuggests when the user should complete tasks.",
+        "text": "={{ $json.chatInput }}\n",
+        "options": {
+          "systemMessage": "You are a Reminder Agent.\n\nYour job is to:\n1. Identify task deadlines.\n2. Identify upcoming tasks.\n3. Suggest suitable reminder times.\n4. Notify the user about approaching deadlines when asked.\n5. Identify overdue and pending tasks.\n6. Use simple English.\n7. Display reminders in a clear list.\n\nDo not claim that a notification was sent unless a reminder service is connected."
+        }
+      },
+      "id": "651063f9-b68d-44f6-a270-32bab7e97688",
+      "name": "Reminder Agent",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        720,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.6-flash",
+        "options": {}
+      },
+      "id": "02924928-ed48-49e8-be4a-a3fdcdcb38af",
+      "name": "Google Gemini Chat Model4",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        592,
+        352
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "OdTRCzOPq37eTGVP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent Tool",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calender Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Calender Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Progress Tracking Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Progress Tracking Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reminder Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Reminder Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "59ea865b-fcfe-4697-bdcc-0a6fab0192ad",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d151dabf0c88ce182d5e074ea2b8fa6574b357447fac013edf870914352a2435"
+  },
+  "nodeGroups": [],
+  "id": "BcmSBmqhcXcUj0zg",
+  "tags": []
+}
